@@ -3,7 +3,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import Header from '$lib/Header.svelte';
-	import { projectDescription } from '$lib/mdvProject';
+	import { projectDescription, mobileProjectDescription, landscapeProjectDescription } from '$lib/mdvProject';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -77,17 +77,30 @@
 	<div class="reader-header"><Header minimal /></div>
 	<main id="main" class="reader-canvas" aria-label={data.project.title}>
 		{#if current.kind === 'text'}
-			<p class="reader-description" data-node-id="3727:1981">{projectDescription}</p>
+			<p class="reader-description desktop-description" data-node-id="3727:1981">{projectDescription}</p>
+			<p class="reader-description mobile-description" data-node-id="3771:3955">{mobileProjectDescription}</p>
+			<p class="reader-description landscape-description" data-node-id="3797:4443">{landscapeProjectDescription}</p>
 		{:else}
+			<picture>
+				{#if current.mobile?.landscapeSrc}<source media="(max-width: 1023px) and (max-height: 599px) and (orientation: landscape)" srcset={current.mobile.landscapeSrc} />{/if}
+				{#if current.mobile}<source media="(max-width: 599px)" srcset={current.mobile.src} />{/if}
 			<img
 				class="reader-image"
 				class:is-portrait={current.format === 'portrait'}
 				class:drawing={current.format === 'drawing'}
 				class:flipped={current.flip}
 				src={current.src}
+				style:--mobile-image-ratio={current.mobile ? `${current.mobile.width} / ${current.mobile.height}` : current.format === 'drawing' ? '583 / 606' : current.format === 'portrait' ? '715 / 952' : '4 / 3'}
+				style:--mobile-image-factor={current.mobile ? current.mobile.width / current.mobile.height : current.format === 'drawing' ? 583 / 606 : current.format === 'portrait' ? 715 / 952 : 4 / 3}
+				style:--mobile-image-trim={`${current.mobile ? 362 - current.mobile.width : 0}px`}
+				style:--mobile-offset-x={`${current.mobile?.offsetX ?? 0}px`}
+				style:--mobile-offset-y={`${current.mobile?.offsetY ?? 0}px`}
+				style:--landscape-image-ratio={current.mobile?.landscapeWidth ? `${current.mobile.landscapeWidth} / ${current.mobile.landscapeHeight}` : current.format === 'drawing' ? '583 / 606' : current.format === 'portrait' ? '715 / 952' : '4 / 3'}
+				style:--landscape-image-factor={current.mobile?.landscapeWidth && current.mobile.landscapeHeight ? current.mobile.landscapeWidth / current.mobile.landscapeHeight : current.format === 'drawing' ? 583 / 606 : current.format === 'portrait' ? 715 / 952 : 4 / 3}
 				alt={current.format === 'drawing' ? `${data.project.title} — dessin axonométrique` : `${data.project.title} — photographie ${current.imageNumber}`}
 				draggable="false"
 			/>
+			</picture>
 		{/if}
 		{#each [-1, 1] as direction}
 			<button
@@ -108,13 +121,14 @@
 	<footer class="reader-footer">
 		<button class="details-toggle" aria-expanded={detailsOpen} aria-controls="project-details" aria-label={`${detailsOpen ? 'Masquer' : 'Afficher'} les détails du projet ${data.project.title}`} onclick={toggleDetails}>
 			<span class="project-label">{data.project.title}</span>
-			<span class="details-symbol" aria-hidden="true">{detailsOpen ? '×' : '+'}</span>
+			<span class="details-symbol" aria-hidden="true"><span class="desktop-details-symbol">{detailsOpen ? '×' : '+'}</span><img class="mobile-details-symbol" src={detailsOpen ? '/assets/mobile-project-close.svg' : '/assets/mobile-project-plus.svg'} alt="" /></span>
 		</button>
 		<span class="reader-counter" aria-live="polite" aria-atomic="true" aria-label={`Diapositive ${slide + 1} sur ${data.slides.length}`}>{counter}</span>
 	</footer>
 </div>
 
 <style>
+	.mobile-description, .landscape-description, .mobile-details-symbol { display: none; }
 	.project-reader {
 		--reader-margin: 20px;
 		position: relative;
@@ -219,14 +233,42 @@
 		}
 		.reader-description { font-size: clamp(24px, 2.083333vw, 36px); }
 	}
-	@media (max-width: 599px) {
-		.project-reader { --reader-margin: 16px; }
-		.reader-details { font-size: 10px; line-height: 14px; }
+	@media (max-width: 599px), (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
+		.project-reader { --reader-margin: 20px; }
+		.reader-image, .reader-image.is-portrait, .reader-image.drawing,
+		.show-details .reader-image, .show-details .reader-image.is-portrait, .show-details .reader-image.drawing {
+			left: calc(50% + var(--mobile-offset-x));
+			top: calc(50% + var(--mobile-offset-y));
+			width: min(calc(100% - 40px - var(--mobile-image-trim)), calc((100svh - 180px) * var(--mobile-image-factor)));
+			aspect-ratio: var(--mobile-image-ratio);
+		}
+		.show-details .reader-image, .show-details .reader-image.is-portrait, .show-details .reader-image.drawing {
+			width: min(calc(100% - 40px - var(--mobile-image-trim)), calc((100svh - 336px) * var(--mobile-image-factor)));
+		}
+		.reader-details { bottom: 44.47px; font-size: 12px; line-height: 14.4px; }
 		.reader-details p:first-child { line-height: 12px; }
-		.reader-description { padding-top: 80px; }
+		.reader-footer { bottom: 20.87px; }
+		.project-label { min-width: 0; letter-spacing: .12px; text-underline-offset: .28em; text-decoration-thickness: .72px; }
+		.details-toggle { gap: 10px; align-items: center; }
+		.details-symbol { top: 0; display: grid; place-items: center; width: 9px; height: 12px; }
+		.desktop-details-symbol { display: none; }
+		.mobile-details-symbol { display: block; }
+		.desktop-description { display: none; }
+		.mobile-description { display: block; }
+		.reader-description { padding: 70px 20px 80px; font-size: 22px; line-height: 1.2; white-space: normal; }
 		.show-details:has(.reader-description) .reader-description { padding-bottom: 200px; }
 	}
-	@media (max-width: 374px) {
-		.project-reader { --reader-margin: 12px; }
+	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
+		.reader-image, .reader-image.is-portrait, .reader-image.drawing,
+		.show-details .reader-image, .show-details .reader-image.is-portrait, .show-details .reader-image.drawing {
+			left: 50%;
+			top: 50%;
+			width: min(calc(100% - 40px), calc((100svh - 40px) * var(--landscape-image-factor)));
+			aspect-ratio: var(--landscape-image-ratio);
+		}
+		.reader-details { bottom: 56px; }
+		.reader-footer { bottom: 18px; }
+		.mobile-description { display: none; }
+		.landscape-description { display: block; }
 	}
 </style>

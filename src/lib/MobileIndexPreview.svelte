@@ -16,12 +16,12 @@
 	}
 </script>
 
-<div class="mobile-preview" role="group" aria-label={`Images du projet ${project.title}`} onkeydown={key}>
-	<a class="preview-photo" href={`/projet/${project.slug}`} aria-label={`Ouvrir le projet ${project.title}`}>
+<div class="mobile-preview" role="group" aria-label={`Images du projet ${project.title}`}>
+	<a class="preview-photo" href={`/projet/${project.slug}`} aria-label={`Ouvrir le projet ${project.title}`} onkeydown={key}>
 		<img src={images[imageIndex]} alt={`${project.title} — aperçu ${imageIndex + 1} sur ${images.length}`} />
 	</a>
-	<button class="preview-previous" onclick={() => advance(-1)} aria-label={`Image précédente de ${project.title}`}><img src="/assets/mobile-preview-previous.svg" alt="" /></button>
-	<button class="preview-next" onclick={() => advance(1)} aria-label={`Image suivante de ${project.title}`}><img src="/assets/mobile-preview-next.svg" alt="" /></button>
+	<button class="preview-previous" onclick={() => advance(-1)} onkeydown={key} aria-label={`Image précédente de ${project.title}`}><img src="/assets/mobile-preview-previous.svg" alt="" /></button>
+	<button class="preview-next" onclick={() => advance(1)} onkeydown={key} aria-label={`Image suivante de ${project.title}`}><img src="/assets/mobile-preview-next.svg" alt="" /></button>
 </div>
 
 <style>

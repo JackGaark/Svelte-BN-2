@@ -1,5 +1,8 @@
 import type { ProjectSlide } from './projectGallery';
 
+export const mobileProjectDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore";
+export const landscapeProjectDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud ";
+
 // The repeated sample project in the updated Survol and project frames.
 export const mdvProject = {
 	slug: 'mdv', title: 'MDV', start: 2023, end: 2023,
@@ -31,8 +34,10 @@ export const mdvSlides: ProjectSlide[] = [
 		kind: 'image', src: `/assets/${asset}`, flip: false, format: 'inset',
 		imageNumber: index + 1, imageTotal: 9
 	})),
-	{ kind: 'image', src: '/assets/project-mdv-06.png', flip: false, format: 'portrait', imageNumber: 6, imageTotal: 9 },
-	{ kind: 'image', src: '/assets/project-mdv-07.png', flip: false, format: 'inset', imageNumber: 7, imageTotal: 9 },
+	{ kind: 'image', src: '/assets/project-mdv-06.png', flip: false, format: 'portrait', imageNumber: 6, imageTotal: 9,
+		mobile: { src: '/assets/mobile-project-staircase.png', width: 361, height: 534, offsetX: .5, offsetY: -.23, landscapeSrc: '/assets/landscape-project-staircase.png', landscapeWidth: 244, landscapeHeight: 362 } },
+	{ kind: 'image', src: '/assets/project-mdv-07.png', flip: false, format: 'inset', imageNumber: 7, imageTotal: 9,
+		mobile: { src: '/assets/mobile-project-door.png', width: 362, height: 482, offsetY: .77, landscapeSrc: '/assets/landscape-project-door.png', landscapeWidth: 478, landscapeHeight: 362 } },
 	{ kind: 'image', src: '/assets/project-mdv-08.png', flip: false, format: 'inset', imageNumber: 8, imageTotal: 9 },
 	{ kind: 'image', src: '/assets/project-mdv-09.png', flip: false, format: 'drawing', imageNumber: 9, imageTotal: 9 },
 	{ kind: 'text' }
