@@ -1,13 +1,11 @@
 <script lang="ts">
+	import BrandWordmark from './BrandWordmark.svelte';
 	let { large = false, mark = true, contacts = false }: { large?: boolean; mark?: boolean; contacts?: boolean } = $props();
 </script>
 
 <footer class="site-footer design-grid" class:large class:with-contacts={contacts}>
 	{#if mark}<a class="footer-brand" href="/" aria-label="Retour à l’accueil"
-			><img
-				src={large ? '/assets/2973-566-imgGroup.svg' : '/assets/2927-2132-imgLayer1.svg'}
-				alt="Bureau Normal"
-			/></a
+			><BrandWordmark /></a
 		>{/if}
 	{#if contacts}
 		<a class="footer-email" href="mailto:bureau@bureaunormal.com">bureau@bureaunormal.com</a>
@@ -17,6 +15,7 @@
 </footer>
 
 <style>
+	.footer-brand { text-decoration: none; }
 	@media (max-width: 599px) {
 		.with-contacts {
 			grid-template-columns: minmax(0, 1fr) max-content max-content;

@@ -1,16 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Header from './Header.svelte';
+	import BrandWordmark from './BrandWordmark.svelte';
 	let slide = $state(0);
 	let track: HTMLDivElement;
 	let gallery: HTMLElement;
 	let menu = $state(false);
 	let autoplayPaused = $state(false);
-	let {
-		embedded = false,
-		active = true,
-		onHome
-	}: { embedded?: boolean; active?: boolean; onHome?: (event: MouseEvent) => void } = $props();
+	let { embedded = false }: { embedded?: boolean } = $props();
 	const slides = [
 		{
 			src: '/assets/2888-486-img203GrandeAllee1.png',
@@ -57,7 +54,7 @@
 	];
 	const current = $derived(slides[slide]);
 	$effect(() => {
-		if (!embedded || !active || autoplayPaused) return;
+		if (!embedded || autoplayPaused) return;
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const timer = setInterval(() => {
 			if (document.hidden || reducedMotion.matches || menu) return;
@@ -71,7 +68,7 @@
 		let amount = 0;
 		let lastWheel = 0;
 		const wheel = (event: WheelEvent) => {
-			if (!active || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+			if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
 			event.preventDefault();
 			if (gallery.getBoundingClientRect().top > 2) return;
 			const now = performance.now();
@@ -117,7 +114,7 @@
 		});
 	}
 	function key(e: KeyboardEvent) {
-		if (!active || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		if (
 			e.target instanceof HTMLElement &&
 			e.target.closest('input, textarea, select, [contenteditable="true"]')
@@ -170,16 +167,11 @@
 				</div>
 			{/each}
 		</div>
-		{#if embedded || menu}<Header light={current.light} lightLogoSrc={embedded ? '/assets/3153-7182-logo-nav.svg' : undefined} {onHome} />{:else}<a
+		{#if embedded || menu}<Header light={current.light} />{:else}<a
 				class="feature-logo"
 				href="/"
 				aria-label="Bureau Normal — Accueil"
-				><img
-					src={current.light
-						? '/assets/2888-486-imgLogoNav.svg'
-						: '/assets/2973-503-imgLogoNav.svg'}
-					alt="Bureau Normal"
-				/></a
+				><BrandWordmark /></a
 			>{/if}
 		{#if !embedded}<button
 				class="feature-menu"

@@ -1,138 +1,104 @@
 <script lang="ts">
 	import Header from '$lib/Header.svelte';
-	import OverviewFooter from '$lib/OverviewFooter.svelte';
-	import TabletOverviewFooter from '$lib/TabletOverviewFooter.svelte';
-	import { overviewTiles } from '$lib/projectGallery';
-	let selectedProject = $state<string | null>(null);
-	let hoveredProject = $state<string | null>(null);
-	const activeProject = $derived(hoveredProject ?? selectedProject);
-	function previewProject(event: PointerEvent, slug: string) {
-		if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-			hoveredProject = slug;
-		}
-	}
-	function revealProject(event: MouseEvent, slug: string) {
-		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-		if (window.matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)').matches) return;
-		if (activeProject === slug) return;
-		event.preventDefault();
-		selectedProject = slug;
-	}
+	import { mdvProject } from '$lib/mdvProject';
+
+	// Figma repeats the same MDV sample photograph in all twelve positions.
+	const photographs = Array.from({ length: 12 }, () => mdvProject);
 </script>
 
 <svelte:head><title>Survol — Bureau Normal</title></svelte:head>
-<svelte:window onkeydown={(event) => {
-	if (event.key === 'Escape') {
-		selectedProject = null;
-		hoveredProject = null;
-	}
-}} />
-<div class="survol-shell">
-<Header />
-<div class="overview-container">
-	<main id="main" class="overview" data-node-id="770:10208" aria-label="Survol des projets">
-		{#each overviewTiles as tile, i}
-			<a
-				class="project-tile"
-				class:project-highlighted={activeProject === tile.project.slug}
-				style:--highlight-delay={`${(tile.number - 1) * 85}ms`}
-				data-project={tile.project.slug}
-				href={`/projet/${tile.project.slug}?image=${tile.number}`}
-				onpointerenter={(event) => previewProject(event, tile.project.slug)}
-				onpointerleave={() => (hoveredProject = null)}
-				onfocus={() => (hoveredProject = tile.project.slug)}
-				onblur={() => (hoveredProject = null)}
-				onclick={(event) => revealProject(event, tile.project.slug)}
-				aria-label={`Projet ${tile.projectNumber} — ${tile.project.title}, ouvrir l’image ${tile.number} sur ${tile.total}`}
-				data-node-id={tile.node}
-			>
-				<img
-					class:flipped={tile.flip}
-					class:crop-high={tile.asset === 'imgOverviewThumbnail2'}
-					class:crop-mid={tile.asset === 'imgOverviewThumbnail6'}
-					src={`/assets/2973-295-${tile.asset}.png`}
-					alt=""
-					loading={i < 16 ? 'eager' : 'lazy'}
-				/>
-				<span class="tile-project" aria-hidden="true">
-					<span>{tile.project.title}</span>
-					<span class="tile-number"
-						>{String(tile.number).padStart(2, '0')}/{String(tile.total).padStart(2, '0')}</span
-					>
-				</span>
-			</a>
-		{/each}
-	</main>
-</div>
-<div class="standard-footer"><OverviewFooter /></div>
-<div class="tablet-footer"><TabletOverviewFooter indexDesign /></div>
+
+<div class="survol-page" data-node-id="3725:2323" data-hover-node-id="3725:2338">
+	<Header minimal />
+	<div class="gallery-container">
+		<main id="main" class="survol-gallery" aria-label="Survol des projets">
+			{#each photographs as photograph, i}
+				<a
+					class="gallery-tile"
+					href={`/projet/${photograph.slug}`}
+					aria-label={`${photograph.title} — ouvrir le projet`}
+					data-node-id="3726:2284"
+				>
+					<img
+						src={photograph.image}
+						alt=""
+						loading={i < 8 ? 'eager' : 'lazy'}
+					/>
+					<span class="project-name" aria-hidden="true" data-node-id="3727:1928">{photograph.title}</span>
+				</a>
+			{/each}
+		</main>
+	</div>
 </div>
 
 <style>
-	.tablet-footer { display: none; }
-	.overview-container {
-		container: project-grid / inline-size;
+	.survol-page {
+		min-height: 100svh;
+		padding-inline: 20px;
+		background: #fff;
+		color: #000;
+		font-size: 12px;
+		font-weight: 400;
+		font-stretch: 100%;
+		font-variation-settings: 'ital' 0, 'wdth' 100;
+		text-transform: uppercase;
 	}
-	.overview {
+	.gallery-container {
+		container-type: inline-size;
+		padding-top: 16px;
+	}
+	.survol-gallery {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 6px;
-		margin-inline: var(--margin);
+		gap: 8px;
 	}
-	/* Both dimensions must clear the phone range, including rotated phones. */
-	@media (min-width: 600px) and (min-height: 600px) {
-		.overview {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
+	.gallery-tile {
+		display: block;
+		position: relative;
+		min-width: 0;
+		aspect-ratio: 1;
+		overflow: hidden;
+	}
+	.gallery-tile img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.project-name {
+		position: absolute;
+		left: 50%;
+		top: calc(50% + 2.2px);
+		transform: translate(-50%, -50%);
+		width: max-content;
+		max-width: calc(100% - 24px);
+		font-size: 12px;
+		line-height: 14px;
+		letter-spacing: .35px;
+		text-align: center;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: .4em;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.gallery-tile:focus-visible img { opacity: 0; }
+	.gallery-tile:focus-visible .project-name { opacity: 1; }
+	@media (hover: hover) and (pointer: fine) {
+		.gallery-tile:hover img { opacity: 0; }
+		.gallery-tile:hover .project-name { opacity: 1; }
+	}
+	.gallery-tile:focus-visible { outline-offset: 2px; }
+	@media (max-width: 899px) {
+		.survol-gallery {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 4px;
 		}
 	}
-	@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape),
-		(min-width: 1200px) {
-		.overview {
-			grid-template-columns: repeat(8, minmax(0, 1fr));
-		}
+	@media (max-width: 599px) {
+		.survol-page { padding-inline: 16px; }
+		.gallery-container { margin-inline: 0; }
 	}
-	@media (min-width: 1024px) {
-		.overview {
-			gap: 8px;
-			min-height: calc(134.474826vw - 64px);
-		}
+	@media (max-width: 374px) {
+		.survol-page { padding-inline: 12px; }
 	}
-	@media (min-width: 1200px) and (max-width: 1366px) and (pointer: coarse) {
-		.overview { gap: 6px; }
-	}
-	@media (min-width: 1200px) {
-		.project-tile .tile-project {
-			align-items: flex-start;
-			justify-content: space-between;
-			padding: 10px 8px 8px;
-			color: #333;
-			font-size: 14px;
-			font-weight: 400;
-			line-height: normal;
-			text-align: left;
-		}
-		.tile-project > span {
-			text-box-trim: trim-both;
-			text-box-edge: cap alphabetic;
-		}
-	}
-	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px) {
-		.standard-footer { display: none; }
-		.tablet-footer { display: block; }
-		.survol-shell { --margin: 20px; }
-		.survol-shell :global(.site-header) { margin-inline: 20px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-		.survol-shell :global(.site-header .nav-link) { font-size: 14px; line-height: normal; margin-top: 16px; translate: none; color: #333; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
-		.survol-shell :global(.nav-0) { grid-column: 4; }
-		.survol-shell :global(.nav-1) { grid-column: 5; }
-		.survol-shell :global(.nav-2) { grid-column: 6; }
-		.overview { gap: 6px; margin-inline: 20px; padding-top: 32px; padding-bottom: 0; min-height: calc(1067 / 768 * 100vw - 64px); align-content: start; }
-		@media (orientation: landscape) {
-			.survol-shell :global(.site-header) { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
-			.survol-shell :global(.nav-0) { grid-column: 6; }
-			.survol-shell :global(.nav-1) { grid-column: 7; }
-			.survol-shell :global(.nav-2) { grid-column: 8; }
-			.overview { min-height: calc(1138 / 1024 * 100vw - 64px); }
-		}
-	}
-	.overview { min-height: 0; padding-bottom: 0; }
 </style>

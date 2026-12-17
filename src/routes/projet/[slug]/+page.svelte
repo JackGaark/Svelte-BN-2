@@ -1,246 +1,232 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
-	import { textSlideMarker } from '$lib/textSlideMarker';
+	import { untrack } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import Header from '$lib/Header.svelte';
-	let { data } = $props();
+	import { projectDescription } from '$lib/mdvProject';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
 	let slide = $state(untrack(() => data.initialSlide));
+	let detailsOpen = $state(untrack(() => data.initialDetails));
 	const current = $derived(data.slides[slide]);
-	let textMarker = $state('TEXTE');
-	onMount(() => { void textSlideMarker().then((marker) => { textMarker = marker; }); });
-	let touchStart = 0;
-	let pointer = $state<{ direction: number; x: number; y: number } | null>(null);
-	function followPointer(event: PointerEvent, direction: number) {
-		if (event.pointerType !== 'mouse') return;
-		const bounds =
-			event.currentTarget instanceof HTMLElement
-				? event.currentTarget.getBoundingClientRect()
-				: null;
-		if (bounds)
-			pointer = {
-				direction,
-				x: event.clientX - bounds.left - 10.5,
-				y: Math.max(
-					0,
-					Math.min(bounds.height - 12, event.clientY - bounds.top - 6 + (direction === -1 ? 64 : -32))
-				)
-			};
-	}
-	function arrowPosition(direction: number) {
-		return pointer?.direction === direction
-			? `left: ${pointer.x}px; top: ${pointer.y}px; right: auto; visibility: visible;`
-			: undefined;
-	}
-	function advance(direction: number) {
-		showSlide((slide + direction + data.slides.length) % data.slides.length);
-	}
-	function showSlide(index: number) {
-		slide = index;
+	const counter = $derived(`${String(slide + 1).padStart(2, '0')}/${String(data.slides.length).padStart(2, '0')}`);
+	const frameId = $derived(current.kind === 'text' ? '3725:2386'
+		: current.format === 'drawing' ? (detailsOpen ? '3725:2373' : '3725:2380')
+		: current.format === 'portrait' ? '3725:2353'
+		: slide === 7 ? '3725:2366' : '3725:2359');
+	let gesture: { x: number; y: number } | null = null;
+	let lastSwipeAt = 0;
+
+	function updateUrl() {
 		const url = new URL(page.url);
 		url.searchParams.delete('image');
 		url.searchParams.set('slide', String(slide + 1));
+		if (detailsOpen) url.searchParams.set('details', '1');
+		else url.searchParams.delete('details');
 		replaceState(url, page.state);
 	}
+	function advance(direction: number) {
+		slide = (slide + direction + data.slides.length) % data.slides.length;
+		updateUrl();
+	}
+	function toggleDetails() {
+		detailsOpen = !detailsOpen;
+		updateUrl();
+	}
 	function key(event: KeyboardEvent) {
-		if (event.altKey || event.ctrlKey || event.metaKey) return;
-		if (event.key === 'ArrowRight') {
+		if (event.altKey || event.ctrlKey || event.metaKey ||
+			(event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]'))) return;
+		if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
 			event.preventDefault();
-			advance(1);
-		}
-		if (event.key === 'ArrowLeft') {
-			event.preventDefault();
-			advance(-1);
+			advance(event.key === 'ArrowRight' ? 1 : -1);
+		} else if (event.key === 'Escape' && detailsOpen) {
+			detailsOpen = false;
+			updateUrl();
 		}
 	}
-	function touchEnd(event: TouchEvent) {
-		const delta = event.changedTouches[0].clientX - touchStart;
-		if (Math.abs(delta) > 50) {
-			event.preventDefault();
-			advance(delta < 0 ? 1 : -1);
+	function pointerDown(event: PointerEvent) {
+		if (event.pointerType !== 'touch') return;
+		gesture = { x: event.clientX, y: event.clientY };
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	}
+	function pointerUp(event: PointerEvent) {
+		if (!gesture) return;
+		const dx = event.clientX - gesture.x;
+		const dy = event.clientY - gesture.y;
+		gesture = null;
+		if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+			lastSwipeAt = performance.now();
+			advance(dx < 0 ? 1 : -1);
 		}
+	}
+	function stepClick(event: MouseEvent, direction: number) {
+		// A completed swipe also produces a click on some touch browsers.
+		if (event.detail === 0 || performance.now() - lastSwipeAt > 350) advance(direction);
 	}
 	$effect(() => {
-		data.project.slug;
 		slide = data.initialSlide;
+		detailsOpen = data.initialDetails;
 	});
 </script>
 
 <svelte:head><title>{data.project.title} — Bureau Normal</title></svelte:head>
 <svelte:window onkeydown={key} />
-<div class="project-page">
-	{#if current.kind === 'image' && current.format !== 'inset'}
-		<div class="page-placeholder" class:portrait={current.format === 'portrait'} aria-hidden="true"></div>
-	{/if}
-	<Header />
-	<main id="main" class="project-view design-grid" aria-label={data.project.title}>
-		<div class="slide-stage" class:text-slide={current.kind === 'text'}
-			class:placeholder-portrait={current.kind === 'image' && current.format === 'portrait'}
-			class:placeholder-full={current.kind === 'image' && current.format === 'full'}>
-			{#if current.kind === 'text'}
-				<div class="project-copy" data-node-id="3153:8030">
-					<p>Project text. Lorem ipsum dolor sit amet, consectetur elit.</p>
-					<p>Ut orci ex, pulvinar sit amet rhoncus non, molestie in nulla. Phasellus iaculis quis quam molestie consectetur. Etiam nisi metus, vestibulum in placerat ut, condimentum non magna.</p>
-				</div>
-			{:else}
-				<div class="image-placeholder" role="img" aria-label={`${data.project.title} — emplacement image ${current.format}, diapositive ${slide + 1}`}></div>
-			{/if}
-		</div>
-		<button
-			class="slide-hit previous-hit"
-			onclick={() => advance(-1)}
-			onpointermove={(event) => followPointer(event, -1)}
-			onpointerleave={() => (pointer = null)}
-			ontouchstart={(e) => (touchStart = e.touches[0].clientX)}
-			ontouchend={touchEnd}
-			aria-label="Diapositive précédente"
-			><img
-				class="slide-cursor previous-cursor"
-				style={arrowPosition(-1)}
-				src="/assets/2973-503-imgPrevious.svg"
-				alt=""
-			/></button
-		>
-		<button
-			class="slide-hit next-hit"
-			onclick={() => advance(1)}
-			onpointermove={(event) => followPointer(event, 1)}
-			onpointerleave={() => (pointer = null)}
-			ontouchstart={(e) => (touchStart = e.touches[0].clientX)}
-			ontouchend={touchEnd}
-			aria-label="Diapositive suivante"
-			><img
-				class="slide-cursor next-cursor"
-				style={arrowPosition(1)}
-				src="/assets/2973-503-imgNext.svg"
-				alt=""
-			/></button
-		>
-		<div class="project-caption" aria-live="polite">
-			<span class="slide-counter" role={current.kind === 'text' ? 'img' : undefined} aria-label={current.kind === 'text' ? 'Texte' : undefined} lang="fr">{current.kind === 'text' ? textMarker : `${String(current.imageNumber).padStart(2, '0')}/${String(current.imageTotal).padStart(2, '0')}`}</span><span>{data.project.title}</span><span
-				>{data.project.start} à {data.project.end}</span
-			>
-		</div>
-		<nav class="project-wayfinding" aria-label="Navigation entre projets">
-			<a href={`/projet/${data.previous}`}>Projet précédent</a>
-			<a href={`/projet/${data.next}`}
-				>Projet suivant</a
-			>
-		</nav>
+
+<div class="project-reader" class:show-details={detailsOpen} data-node-id={frameId}>
+	<div class="reader-header"><Header minimal /></div>
+	<main id="main" class="reader-canvas" aria-label={data.project.title}>
+		{#if current.kind === 'text'}
+			<p class="reader-description" data-node-id="3727:1981">{projectDescription}</p>
+		{:else}
+			<img
+				class="reader-image"
+				class:is-portrait={current.format === 'portrait'}
+				class:drawing={current.format === 'drawing'}
+				class:flipped={current.flip}
+				src={current.src}
+				alt={current.format === 'drawing' ? `${data.project.title} — dessin axonométrique` : `${data.project.title} — photographie ${current.imageNumber}`}
+				draggable="false"
+			/>
+		{/if}
+		{#each [-1, 1] as direction}
+			<button
+				class="reader-step"
+				class:previous={direction === -1}
+				class:next={direction === 1}
+				aria-label={direction === -1 ? 'Diapositive précédente' : 'Diapositive suivante'}
+				onclick={(event) => stepClick(event, direction)}
+				onpointerdown={pointerDown}
+				onpointerup={pointerUp}
+				onpointercancel={() => (gesture = null)}
+			></button>
+		{/each}
 	</main>
+	<div id="project-details" class="reader-details" hidden={!detailsOpen}>
+		{#each data.details as detail}<p>{detail}</p>{/each}
+	</div>
+	<footer class="reader-footer">
+		<button class="details-toggle" aria-expanded={detailsOpen} aria-controls="project-details" aria-label={`${detailsOpen ? 'Masquer' : 'Afficher'} les détails du projet ${data.project.title}`} onclick={toggleDetails}>
+			<span class="project-label">{data.project.title}</span>
+			<span class="details-symbol" aria-hidden="true">{detailsOpen ? '×' : '+'}</span>
+		</button>
+		<span class="reader-counter" aria-live="polite" aria-atomic="true" aria-label={`Diapositive ${slide + 1} sur ${data.slides.length}`}>{counter}</span>
+	</footer>
 </div>
 
 <style>
-	.slide-counter { min-width: 5ch; font-variant-numeric: tabular-nums; }
-	.project-caption { grid-row: 2; }
-	.project-wayfinding { grid-row: 3; }
-	.image-placeholder { background: var(--placeholder); }
-	.slide-stage.placeholder-portrait,
-	.slide-stage.placeholder-full {
-		visibility: hidden;
+	.project-reader {
+		--reader-margin: 20px;
+		position: relative;
+		isolation: isolate;
+		min-height: 100svh;
+		background: #fff;
+		color: #000;
+		font-size: 12px;
+		font-weight: 400;
+		font-stretch: 100%;
+		font-variation-settings: 'ital' 0, 'wdth' 100;
 	}
-	.page-placeholder { position: absolute; z-index: -1; inset: 0; background: var(--placeholder); }
-	.page-placeholder.portrait { width: 50.555556%; height: auto; margin-inline: auto; }
-	.project-copy { color: var(--ink); font-size: clamp(28px, 4.722222vw, 68px); line-height: 1.05882353; }
-	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px) {
-		.project-page { min-height: 100svh; }
-		.project-page :global(.site-header) {
-			margin-inline: 20px;
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-			gap: 4px;
-			padding-top: 20px;
-		}
-		.project-page :global(.site-header .nav-link) {
-			font-size: 14px;
-			line-height: normal;
-			margin-top: 16px;
-			translate: none;
-			color: #333;
-			text-box-trim: trim-both;
-			text-box-edge: cap alphabetic;
-		}
-		.project-page :global(.nav-0) { grid-column: 4; }
-		.project-page :global(.nav-1) { grid-column: 5; }
-		.project-page :global(.nav-2) { grid-column: 6; }
-		.project-view {
-			position: static;
-			display: block;
-			margin-inline: 20px;
-			padding-top: 0;
-			min-height: calc(100svh - 64px);
-		}
-		.slide-stage {
-			position: absolute;
-			left: 7.942708%;
-			top: calc(50svh - 0.5px);
-			transform: translateY(-50%);
-			width: 84.114583%;
-			height: auto;
-			aspect-ratio: 646 / 459;
-		}
-		.slide-stage.text-slide {
-			left: 20px;
-			top: 110px;
-			transform: none;
-			width: calc(100% - 42px);
-			height: calc(76.269531svh - 133px);
-			aspect-ratio: auto;
-			overflow: auto;
-		}
-		.project-copy { font-size: 48px; line-height: 1.15; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
-		.project-copy p { display: inline; font-size: inherit; line-height: inherit; }
-		.page-placeholder.portrait {
-			width: 62.760417%;
-			height: 62.890625svh;
-			top: 18.554688svh;
-			bottom: auto;
-		}
-		.project-caption {
-			position: absolute;
-			left: 7.8125%;
-			right: 7.8125%;
-			top: 76.269531svh;
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-			gap: 4.9424px;
-			font-size: 14px;
-			line-height: normal;
-			color: #333;
-		}
-		.project-caption > span,
-		.project-wayfinding a { text-box-trim: trim-both; text-box-edge: cap alphabetic; }
-		.project-wayfinding {
-			position: absolute;
-			left: 20px;
-			right: 20px;
-			top: calc(100svh - 90px);
-			padding: 0;
-			font-size: 14px;
-			line-height: normal;
-			color: #333;
-		}
+	.reader-header {
+		position: absolute;
+		z-index: 5;
+		inset: 0 var(--reader-margin) auto;
+		text-transform: uppercase;
 	}
-	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px) and (orientation: landscape) {
-		.project-page :global(.site-header) { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
-		.project-page :global(.nav-0) { grid-column: 6; }
-		.project-page :global(.nav-1) { grid-column: 7; }
-		.project-page :global(.nav-2) { grid-column: 8; }
-		.slide-stage { left: 14.160156%; width: 71.962891%; aspect-ratio: 1047 / 744; }
-		.slide-stage.text-slide { width: calc(100% - 40px); height: calc(100svh - 230px); }
-		.page-placeholder.portrait { width: 56.054688%; height: 100%; top: 0; }
-		.project-caption { left: 14.160156%; right: 13.878906%; top: calc(100svh - 80px); gap: 0; }
-		.project-wayfinding { top: calc(100svh - 40px); }
+	.reader-canvas { position: relative; min-height: 100svh; }
+	.reader-image {
+		position: absolute;
+		left: 50%;
+		top: calc(50% - .5px);
+		transform: translate(-50%, -50%);
+		width: min(952px, calc(100% - 2 * var(--reader-margin)), calc((100svh - 165px) * 4 / 3));
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		user-select: none;
 	}
-	@media (min-width: 1200px) and (pointer: fine), (min-width: 1367px) {
-		.project-view {
-			padding-top: 36px;
-			grid-template-rows: minmax(300px, calc(100svh - 228px)) auto auto;
-			row-gap: 24px;
+	.reader-image.is-portrait {
+		left: calc(50% + .5px);
+		top: calc(50% - 2.5px);
+		width: min(715px, calc(100% - 2 * var(--reader-margin)), calc((100svh - 165px) * 715 / 952));
+		aspect-ratio: 715 / 952;
+	}
+	.reader-image.drawing {
+		left: calc(50% - .5px);
+		width: min(583px, calc(100% - 2 * var(--reader-margin)), calc((100svh - 165px) * 583 / 606));
+		aspect-ratio: 583 / 606;
+		object-fit: contain;
+	}
+	.reader-image.flipped { transform: translate(-50%, -50%) scaleX(-1); }
+	.reader-step {
+		position: absolute;
+		z-index: 2;
+		top: 64px;
+		bottom: 52px;
+		width: 50%;
+		touch-action: pan-y;
+	}
+	.reader-step.previous { left: 0; cursor: w-resize; }
+	.reader-step.next { right: 0; cursor: e-resize; }
+	.reader-step:focus-visible { outline-offset: -6px; }
+	.reader-description {
+		position: relative;
+		z-index: 3;
+		padding: 80px var(--reader-margin) 80px;
+		font-size: 36px;
+		line-height: 1.25;
+		white-space: pre-wrap;
+	}
+	.reader-details {
+		position: absolute;
+		z-index: 4;
+		left: var(--reader-margin);
+		bottom: 56.9px;
+		max-width: calc(100% - 2 * var(--reader-margin));
+		line-height: 15px;
+		text-transform: uppercase;
+	}
+	.reader-details p:first-child { line-height: 12px; }
+	.reader-footer {
+		position: absolute;
+		z-index: 5;
+		left: var(--reader-margin);
+		right: var(--reader-margin);
+		bottom: 22.1px;
+		display: flex;
+		justify-content: space-between;
+		align-items: start;
+		line-height: 12px;
+		text-transform: uppercase;
+	}
+	.details-toggle { position: relative; display: inline-flex; align-items: start; gap: 8.5px; text-align: left; text-transform: inherit; }
+	.details-toggle::after { content: ''; position: absolute; inset: -16px -8px; }
+	.project-label { min-width: 27.5px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; }
+	.details-symbol { position: relative; top: -2.3px; }
+	.reader-counter { font-variant-numeric: tabular-nums; }
+	@media (max-width: 1699px) {
+		.reader-description { white-space: normal; }
+	}
+	@media (max-width: 1199px), (max-height: 850px) {
+		.show-details .reader-image {
+			top: calc((100svh - 128px) / 2);
+			width: min(952px, calc(100% - 2 * var(--reader-margin)), calc((100svh - 240px) * 4 / 3));
 		}
-		.slide-stage.text-slide { margin-top: -12px; overflow: auto; }
-		.project-copy { font-size: 68px; line-height: 72px; font-weight: 400; }
-		.project-caption { color: #333; line-height: normal; }
-		.project-caption > span,
-		.project-wayfinding a { text-box-trim: trim-both; text-box-edge: cap alphabetic; }
-		.project-wayfinding { padding-top: 6px; padding-bottom: 47px; color: #333; font-size: 14px; }
+		.show-details .reader-image.is-portrait {
+			width: min(715px, calc(100% - 2 * var(--reader-margin)), calc((100svh - 240px) * 715 / 952));
+		}
+		.show-details .reader-image.drawing {
+			width: min(583px, calc(100% - 2 * var(--reader-margin)), calc((100svh - 240px) * 583 / 606));
+		}
+		.reader-description { font-size: clamp(24px, 2.083333vw, 36px); }
+	}
+	@media (max-width: 599px) {
+		.project-reader { --reader-margin: 16px; }
+		.reader-details { font-size: 10px; line-height: 14px; }
+		.reader-details p:first-child { line-height: 12px; }
+		.reader-description { padding-top: 80px; }
+		.show-details:has(.reader-description) .reader-description { padding-bottom: 200px; }
+	}
+	@media (max-width: 374px) {
+		.project-reader { --reader-margin: 12px; }
 	}
 </style>

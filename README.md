@@ -13,19 +13,21 @@ npm run dev
 
 ## Pages
 
-- `/`: long introduction and oversized identity. At the end of the landing page, the wordmark stays in place while the featured gallery slides up over it.
+- `/`: full-screen featured project gallery with the main navigation, shown immediately on arrival.
 - `/selection`: full-screen featured images with horizontal scroll snapping, arrow-key and pointer navigation.
-- `/index`: project list with hover/focus previews.
-- `/survol`: 56-image overview, preserving the Figma ordering, crops and mirrors.
-- `/projet/grande-allee-1`: centered, text, portrait and full-screen project slides; arrow keys and previous/next project links.
-- `/bureau`: studio description, portrait placeholder, contact links and full wordmark footer.
+- `/index`: white, uppercase, four-column project list with sortable headings and portrait, landscape, plan, or tall portrait previews on hover or keyboard focus. Escape dismisses the preview; narrow screens retain the text list.
+- `/survol`: four-column photo gallery with the updated text navigation, narrow white gutters, and 12 square thumbnails using the supplied MDV staircase photograph and linking to its updated project viewer; two columns on narrow screens. Hovering or focusing a thumbnail replaces its image with the centered, underlined project name.
+- `/projet/mdv`: updated project viewer, opening at the supplied portrait slide 06/10. Click either side or use arrow keys to navigate; swipe on touch screens. The project name and +/× toggle the details; Escape closes them. Landscape photographs, an axonometric drawing, and a 36px text slide follow. Slide and details state survive refresh through the URL. Other project routes share the updated viewer.
+- `/bureau`: studio description, portrait placeholder, contact links and the shared text wordmark footer.
 
 ## Design system
 
-The landing ends at the wordmark with a hard scroll stop. After a brief pause at the bottom, a fixed gallery slides up over it and locks page scrolling. Wheel gestures advance the images; horizontal swipes, side buttons, and left/right arrow keys also work. Escape or the Bureau Normal logo closes the gallery and restores page scrolling. Reduced motion shortens the requested gallery entrance and skips horizontal animation. `/selection` retains its independent, looping horizontal gallery.
+The shared `BrandWordmark.svelte` component implements the black, 12px Greed text logo from Figma `3727:1844`. Headers, the homepage, the selection view, and desktop/mobile footers all use this component. The older graphic logo and large illustrated footer branding are no longer rendered.
+
+The homepage opens directly into the featured gallery. Images advance automatically until manual navigation, with autoplay disabled for reduced motion. Wheel gestures advance the images; horizontal swipes, side buttons, and left/right arrow keys also work. The Bureau Normal logo links to the homepage. `/selection` retains its independent, looping horizontal gallery.
 
 `src/app.css` defines the shared CSS Grid: desktop 8 columns / 8px gutters / 20px margins; tablet 6 / 5px / 15px; mobile 4 / 4px / 16px. Desktop reference width is 1440px. Colors, typography and page spacing follow the Figma frames. Assets are local under `static/assets`; the supplied Greed variable trial font is under `static/fonts`.
 
-The Figma design contains repeated sample project names, placeholder text, a portrait placeholder, and empty project-detail image slots. These are retained deliberately. Replace the sample records in `src/lib/data.ts` and the page copy for production. The font is a trial file; use the appropriately licensed webfont for a public launch.
+The Figma design contains repeated sample project names, placeholder text, a portrait placeholder, and sample project details. These are retained deliberately. The MDV viewer uses the exact supplied image crops for slides 06–09 and the supplied sample copy for slide 10. Slides 01–05 reuse existing Grande-Allée photography because this revision supplies no designs for those slides. Edit `src/lib/mdvProject.ts` for that sample gallery and metadata. Replace the sample records in `src/lib/data.ts`, index records in `src/lib/indexProjects.ts`, and the page copy for production. The index previews for BLT, 979DB, 300ML, and 1165 HALL use the exact image crops exported from Figma; other index entries reuse existing placeholder imagery and detail galleries. The font is a trial file; use the appropriately licensed webfont for a public launch.
 
-Reference nodes: landing `2802:307`, index `2927:2132`, overview `2973:295`, bureau `2973:566`, project formats `2973:503`, `2973:522`, `2973:537`, `2973:552`.
+Reference nodes: index `3725:2268`, index portrait preview `3725:2275`, index landscape preview `3725:2287`, index plan preview `3725:2299`, index tall portrait preview `3725:2311`, overview layout `3725:2323` and hover `3725:2338`, overview photograph `3726:2284`, bureau `2973:566`, project portrait `3725:2353`, landscape and details `3725:2359`, `3725:2366`, drawing with/without details `3725:2373`, `3725:2380`, and text slide `3725:2386`.

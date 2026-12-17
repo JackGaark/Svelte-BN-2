@@ -1,9 +1,20 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	let { light = false, mobileLight = false, lightLogoSrc = '/assets/2888-486-imgLogoNav.svg', darkLogoSrc = '/assets/2973-503-imgLogoNav.svg', onHome }: { light?: boolean; mobileLight?: boolean; lightLogoSrc?: string; darkLogoSrc?: string; onHome?: (event: MouseEvent) => void } =
+	import BrandWordmark from './BrandWordmark.svelte';
+	let { light = false, minimal = false }: { light?: boolean; minimal?: boolean } =
 		$props();
 </script>
 
+{#if minimal}
+	<header class="minimal-header">
+		<a class="minimal-brand" href="/" aria-label="Bureau Normal — Accueil"><BrandWordmark /></a>
+		<nav aria-label="Navigation principale">
+			{#each [{ href: '/index', label: 'Index' }, { href: '/survol', label: 'Survol' }, { href: '/bureau', label: 'Info' }] as link}
+				<a class:current={page.url.pathname === link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined} href={link.href}>{link.label}</a>
+			{/each}
+		</nav>
+	</header>
+{:else}
 <header
 	class:light
 	class:page-navigation={['/index', '/survol', '/bureau'].includes(page.url.pathname)}
@@ -12,16 +23,8 @@
 	<a
 		class="brand"
 		href="/"
-		onclick={onHome}
-		aria-label={onHome ? 'Bureau Normal — Retour à l’introduction' : 'Bureau Normal — Accueil'}
-		><picture>
-			{#if mobileLight}
-				<source media="(max-width: 599px)" srcset="/assets/2888-486-imgLogoNav.svg" />
-			{/if}
-			<img
-			src={light ? lightLogoSrc : darkLogoSrc}
-			alt="Bureau Normal"
-		/></picture></a
+		aria-label="Bureau Normal — Accueil"
+		><BrandWordmark /></a
 	>
 	{#each [{ href: '/index', label: 'Index' }, { href: '/survol', label: 'Survol' }, { href: '/bureau', label: 'Bureau' }] as link, i}
 		<a
@@ -32,8 +35,29 @@
 		>
 	{/each}
 </header>
+{/if}
 
 <style>
+	.brand, .minimal-brand { text-decoration: none; }
+	.minimal-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: start;
+		height: 64px;
+		padding-top: 20px;
+		line-height: 14px;
+	}
+	.minimal-header nav {
+		display: flex;
+		justify-content: space-between;
+		width: 202.5px;
+		padding-top: .5px;
+	}
+	.minimal-header a { text-underline-offset: .4em; text-decoration-thickness: 1px; }
+	.minimal-header .current { text-decoration-line: underline; }
+	@media (max-width: 599px) {
+		.minimal-header nav { width: 180px; }
+	}
 	@media (max-width: 1199px), (max-width: 1366px) and (pointer: coarse) {
 		.site-header.design-grid.page-navigation {
 			margin-inline: 20px;
@@ -43,8 +67,7 @@
 			grid-template-rows: max-content;
 			align-items: baseline;
 		}
-		.site-header.page-navigation .brand,
-		.site-header.page-navigation .brand picture {
+		.site-header.page-navigation .brand {
 			display: flex;
 			align-items: baseline;
 		}
