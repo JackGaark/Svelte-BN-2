@@ -4,7 +4,7 @@
 	let { project }: { project: (typeof indexProjects)[number] } = $props();
 	let imageIndex = $state(0);
 	const images = $derived([
-		['KURAMA', 'LABOUBOU'].includes(project.title) ? '/assets/mobile-index-kurama.png' : project.preview.src,
+		['KURAMA', 'LABOUBOU'].includes(project.title) ? '/assets/mobile-index-kurama-source.png' : project.preview.src,
 		...projectSlides(project.gallerySlug).flatMap(slide => slide.kind === 'image' ? [slide.src] : [])
 	].filter((src, i, all) => all.indexOf(src) === i));
 	function advance(direction: number) { imageIndex = (imageIndex + direction + images.length) % images.length; }
@@ -29,13 +29,13 @@
 	.preview-photo {
 		position: absolute;
 		left: calc(50% + .5px);
-		top: 50%;
+		top: calc(50% + 2.3px);
 		transform: translate(-50%, -50%);
 		width: min(209px, calc(100% - 80px));
 		aspect-ratio: 209 / 279;
 	}
 	.preview-photo img { width: 100%; height: 100%; object-fit: cover; }
-	button { position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; display: grid; place-items: center; }
+	button { position: absolute; top: calc(50% - 16.7px); width: 44px; height: 44px; display: grid; place-items: center; }
 	.preview-previous { left: -20px; }
 	.preview-next { right: -20px; }
 	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
@@ -49,7 +49,7 @@
 			height: min(279px, calc(100svh - 80px));
 		}
 		.preview-photo { inset: 0; transform: none; width: 100%; height: 100%; }
-		.preview-previous { left: -103px; }
+		.preview-previous { left: -103px; top: calc(50% - 12.8px); }
 		.preview-next { display: none; }
 	}
 </style>

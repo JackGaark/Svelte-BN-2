@@ -95,6 +95,8 @@
 				style:--mobile-image-trim={`${current.mobile ? 362 - current.mobile.width : 0}px`}
 				style:--mobile-offset-x={`${current.mobile?.offsetX ?? 0}px`}
 				style:--mobile-offset-y={`${current.mobile?.offsetY ?? 0}px`}
+				style:--mobile-object-position={current.mobile?.position ?? 'center'}
+				style:--landscape-object-position={current.mobile?.landscapePosition ?? 'center'}
 				style:--landscape-image-ratio={current.mobile?.landscapeWidth ? `${current.mobile.landscapeWidth} / ${current.mobile.landscapeHeight}` : current.format === 'drawing' ? '583 / 606' : current.format === 'portrait' ? '715 / 952' : '4 / 3'}
 				style:--landscape-image-factor={current.mobile?.landscapeWidth && current.mobile.landscapeHeight ? current.mobile.landscapeWidth / current.mobile.landscapeHeight : current.format === 'drawing' ? 583 / 606 : current.format === 'portrait' ? 715 / 952 : 4 / 3}
 				alt={current.format === 'drawing' ? `${data.project.title} — dessin axonométrique` : `${data.project.title} — photographie ${current.imageNumber}`}
@@ -189,6 +191,7 @@
 		font-size: 36px;
 		line-height: 1.25;
 		white-space: pre-wrap;
+		pointer-events: none;
 	}
 	.reader-details {
 		position: absolute;
@@ -241,6 +244,7 @@
 			top: calc(50% + var(--mobile-offset-y));
 			width: min(calc(100% - 40px - var(--mobile-image-trim)), calc((100svh - 180px) * var(--mobile-image-factor)));
 			aspect-ratio: var(--mobile-image-ratio);
+			object-position: var(--mobile-object-position);
 		}
 		.show-details .reader-image, .show-details .reader-image.is-portrait, .show-details .reader-image.drawing {
 			width: min(calc(100% - 40px - var(--mobile-image-trim)), calc((100svh - 336px) * var(--mobile-image-factor)));
@@ -265,10 +269,12 @@
 			top: 50%;
 			width: min(calc(100% - 40px), calc((100svh - 40px) * var(--landscape-image-factor)));
 			aspect-ratio: var(--landscape-image-ratio);
+			object-position: var(--landscape-object-position);
 		}
 		.reader-details { bottom: 56px; }
 		.reader-footer { bottom: 18px; }
 		.mobile-description { display: none; }
 		.landscape-description { display: block; }
+		.show-details:has(.reader-description) .reader-description { padding-bottom: 70px; }
 	}
 </style>

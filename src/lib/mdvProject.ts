@@ -35,9 +35,9 @@ export const mdvSlides: ProjectSlide[] = [
 		imageNumber: index + 1, imageTotal: 9
 	})),
 	{ kind: 'image', src: '/assets/project-mdv-06.png', flip: false, format: 'portrait', imageNumber: 6, imageTotal: 9,
-		mobile: { src: '/assets/mobile-project-staircase.png', width: 361, height: 534, offsetX: .5, offsetY: -.23, landscapeSrc: '/assets/landscape-project-staircase.png', landscapeWidth: 244, landscapeHeight: 362 } },
+		mobile: { src: '/assets/mobile-project-staircase-source.png', width: 361, height: 534, offsetX: .5, offsetY: -.23, landscapeSrc: '/assets/mobile-project-staircase-source.png', landscapeWidth: 244, landscapeHeight: 362 } },
 	{ kind: 'image', src: '/assets/project-mdv-07.png', flip: false, format: 'inset', imageNumber: 7, imageTotal: 9,
-		mobile: { src: '/assets/mobile-project-door.png', width: 362, height: 482, offsetY: .77, landscapeSrc: '/assets/landscape-project-door.png', landscapeWidth: 478, landscapeHeight: 362 } },
+		mobile: { src: '/assets/mobile-project-door-source.png', width: 362, height: 482, offsetY: .77, position: '50.24% 50%', landscapeSrc: '/assets/mobile-project-door-source.png', landscapeWidth: 478, landscapeHeight: 362, landscapePosition: '63.5% 50%' } },
 	{ kind: 'image', src: '/assets/project-mdv-08.png', flip: false, format: 'inset', imageNumber: 8, imageTotal: 9 },
 	{ kind: 'image', src: '/assets/project-mdv-09.png', flip: false, format: 'drawing', imageNumber: 9, imageTotal: 9 },
 	{ kind: 'text' }

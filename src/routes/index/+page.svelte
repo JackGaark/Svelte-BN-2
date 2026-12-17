@@ -186,5 +186,6 @@
 		.short-type { display: none; }
 		.mobile-expansion, .mobile-expansion td { height: 0; min-height: 0; }
 		.mobile-selection-rule img { transform: scaleX(calc((100vw - 40px) / 830px)); }
+		.mobile-selection-rule { top: -17px; }
 	}
 </style>

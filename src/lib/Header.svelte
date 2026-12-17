@@ -171,7 +171,7 @@
 		.mobile-nav-label { display: inline; }
 	}
 	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
-		.minimal-header nav { width: calc(16.666667vw - 8px); }
-		.site-header.design-grid, .site-header.design-grid.page-navigation { --mobile-nav-width: calc(16.666667vw - 8px); }
+		.minimal-header nav { width: max(120px, calc(16.666667vw - 8px)); }
+		.site-header.design-grid, .site-header.design-grid.page-navigation { --mobile-nav-width: max(120px, calc(16.666667vw - 8px)); }
 	}
 </style>
