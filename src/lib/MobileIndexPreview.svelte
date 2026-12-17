@@ -1,0 +1,55 @@
+<script lang="ts">
+	import { projectSlides } from './projectGallery';
+	import type { indexProjects } from './indexProjects';
+	let { project }: { project: (typeof indexProjects)[number] } = $props();
+	let imageIndex = $state(0);
+	const images = $derived([
+		['KURAMA', 'LABOUBOU'].includes(project.title) ? '/assets/mobile-index-kurama.png' : project.preview.src,
+		...projectSlides(project.gallerySlug).flatMap(slide => slide.kind === 'image' ? [slide.src] : [])
+	].filter((src, i, all) => all.indexOf(src) === i));
+	function advance(direction: number) { imageIndex = (imageIndex + direction + images.length) % images.length; }
+	function key(event: KeyboardEvent) {
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+		event.preventDefault();
+		event.stopPropagation();
+		advance(event.key === 'ArrowRight' ? 1 : -1);
+	}
+</script>
+
+<div class="mobile-preview" role="group" aria-label={`Images du projet ${project.title}`} onkeydown={key}>
+	<a class="preview-photo" href={`/projet/${project.slug}`} aria-label={`Ouvrir le projet ${project.title}`}>
+		<img src={images[imageIndex]} alt={`${project.title} — aperçu ${imageIndex + 1} sur ${images.length}`} />
+	</a>
+	<button class="preview-previous" onclick={() => advance(-1)} aria-label={`Image précédente de ${project.title}`}><img src="/assets/mobile-preview-previous.svg" alt="" /></button>
+	<button class="preview-next" onclick={() => advance(1)} aria-label={`Image suivante de ${project.title}`}><img src="/assets/mobile-preview-next.svg" alt="" /></button>
+</div>
+
+<style>
+	.mobile-preview { position: relative; height: 365px; }
+	.preview-photo {
+		position: absolute;
+		left: calc(50% + .5px);
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: min(209px, calc(100% - 80px));
+		aspect-ratio: 209 / 279;
+	}
+	.preview-photo img { width: 100%; height: 100%; object-fit: cover; }
+	button { position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; display: grid; place-items: center; }
+	.preview-previous { left: -20px; }
+	.preview-next { right: -20px; }
+	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
+		.mobile-preview {
+			position: fixed;
+			z-index: 25;
+			left: calc(41.666667vw + 3.5px);
+			top: calc(50svh - .5px);
+			transform: translate(-50%, -50%);
+			width: 209px;
+			height: min(279px, calc(100svh - 80px));
+		}
+		.preview-photo { inset: 0; transform: none; width: 100%; height: 100%; }
+		.preview-previous { left: -103px; }
+		.preview-next { display: none; }
+	}
+</style>

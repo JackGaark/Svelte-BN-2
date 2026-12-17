@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Header from '$lib/Header.svelte';
+	import MobileIndexPreview from '$lib/MobileIndexPreview.svelte';
 	import { indexProjects } from '$lib/indexProjects';
 	import type { SortDirection } from '$lib/projectSort';
 
@@ -14,6 +15,7 @@
 	let sortDirection = $state<SortDirection>('descending');
 	let hoveredSlug = $state<string | null>(null);
 	let focusedSlug = $state<string | null>(null);
+	let expandedSlug = $state<string | null>(null);
 	const previewProject = $derived(indexProjects.find((project) => project.slug === (hoveredSlug ?? focusedSlug)));
 	const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
 	const sortedProjects = $derived.by(() => {
@@ -29,6 +31,7 @@
 		return key === 'year' ? 'descending' : 'ascending';
 	}
 	function changeSort(key: SortKey) {
+		expandedSlug = null;
 		hoveredSlug = null;
 		focusedSlug = null;
 		sortDirection = nextDirection(key);
@@ -41,6 +44,7 @@
 	if (event.key === 'Escape') {
 		hoveredSlug = null;
 		focusedSlug = null;
+		expandedSlug = null;
 	}
 }} />
 
@@ -64,16 +68,25 @@
 			<tbody>
 				{#each sortedProjects as project (project.slug)}
 					<tr class:selected={previewProject?.slug === project.slug}
+						class:mobile-selected={expandedSlug === project.slug}
 						style:--selection-offset={`${project.preview.lineOffset}px`}
 						onpointerenter={(event) => { if (event.pointerType === 'mouse') hoveredSlug = project.slug; }}
 						onpointerleave={() => hoveredSlug = null}
 						onfocusin={() => focusedSlug = project.slug}
 						onfocusout={() => focusedSlug = null}>
-						<td><a href={`/projet/${project.slug}`}>{project.title}</a></td>
-						<td>{project.type}</td>
+						<td><a class="desktop-project-link" href={`/projet/${project.slug}`}>{project.title}</a><button class="mobile-project-toggle" aria-expanded={expandedSlug === project.slug} aria-controls={`mobile-preview-${project.slug}`} onclick={() => expandedSlug = expandedSlug === project.slug ? null : project.slug}>{project.title}</button></td>
+						<td>{#if project.type === 'MULTI-RÉSIDENTIEL'}<span class="full-type">{project.type}</span><span class="short-type">MULTI-RÉS.</span>{:else}{project.type}{/if}</td>
 						<td>{project.status}</td>
 						<td>{project.year}</td>
 					</tr>
+					{#if expandedSlug === project.slug}
+						<tr class="mobile-expansion" id={`mobile-preview-${project.slug}`}>
+							<td colspan="4">
+								<picture class="mobile-selection-rule" aria-hidden="true"><source media="(max-width: 1023px) and (max-height: 599px) and (orientation: landscape)" srcset="/assets/landscape-index-selection-rule.svg" /><img src="/assets/mobile-index-selection-rule.svg" alt="" /></picture>
+								<MobileIndexPreview {project} />
+							</td>
+						</tr>
+					{/if}
 				{/each}
 			</tbody>
 		</table>
@@ -92,6 +105,7 @@
 </div>
 
 <style>
+	.mobile-project-toggle, .mobile-expansion, .short-type { display: none; }
 	.index-shell {
 		min-height: 100svh;
 		padding-inline: 20px;
@@ -145,15 +159,32 @@
 	@media (max-width: 1100px) {
 		tr { grid-template-columns: minmax(0, 1fr) 150px 85px 41px; }
 	}
-	@media (max-width: 599px) {
+	@media (max-width: 599px), (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
 		.project-preview { display: none; }
-		.index-shell { padding-inline: 16px; }
-		tr { grid-template-columns: minmax(100px, 1fr) 112px 65px 32px; column-gap: 8px; }
-		td { overflow-wrap: anywhere; }
+		.index-shell { padding-inline: 20px; }
+		tr { grid-template-columns: calc(62.5vw - 23.25px) minmax(0, 1fr) 28px; column-gap: 0; }
+		thead tr { height: 40px; }
+		tbody tr, tbody tr:first-child { min-height: 17.52px; line-height: 17.52px; }
+		th:nth-child(3), td:nth-child(3), .desktop-project-link, .full-type { display: none; }
+		.short-type { display: inline; }
+		td { white-space: nowrap; }
 		th:last-child, td:last-child { white-space: nowrap; }
+		.mobile-project-toggle { display: block; text-align: left; }
+		.mobile-project-toggle::after { content: ''; position: absolute; inset: 0; }
+		tbody tr.selected::after { display: none; }
+		.mobile-selected .mobile-project-toggle { text-decoration: none; }
+		.mobile-expansion { display: block; position: relative; min-height: 0; line-height: normal; }
+		.mobile-expansion td { display: block; width: 100%; }
+		.mobile-selection-rule { position: absolute; top: 3px; left: 0; pointer-events: none; z-index: 2; }
+		.mobile-selection-rule img { transform: scaleX(calc((100vw - 40px) / 362px)); transform-origin: left; }
+		button.sorted { text-underline-offset: .28em; text-decoration-thickness: .72px; }
 	}
-	@media (max-width: 374px) {
-		.index-shell { padding-inline: 12px; }
-		tr { grid-template-columns: minmax(84px, 1fr) 103px 58px 30px; column-gap: 6px; }
+	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
+		tr { grid-template-columns: calc(66.666667vw - 25px) calc(16.666667vw - 7px) minmax(0, 1fr) 41px; }
+		th:nth-child(3), td:nth-child(3) { display: block; }
+		.full-type { display: inline; }
+		.short-type { display: none; }
+		.mobile-expansion, .mobile-expansion td { height: 0; min-height: 0; }
+		.mobile-selection-rule img { transform: scaleX(calc((100vw - 40px) / 830px)); }
 	}
 </style>

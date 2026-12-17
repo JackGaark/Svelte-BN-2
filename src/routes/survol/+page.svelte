@@ -94,11 +94,11 @@
 			gap: 4px;
 		}
 	}
-	@media (max-width: 599px) {
-		.survol-page { padding-inline: 16px; }
-		.gallery-container { margin-inline: 0; }
+	@media (max-width: 599px), (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
+		.survol-page { padding-inline: 20px; }
+		.survol-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
 	}
-	@media (max-width: 374px) {
-		.survol-page { padding-inline: 12px; }
+	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
+		.survol-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	}
 </style>
