@@ -3,7 +3,7 @@
 <style>
 	.brand-wordmark {
 		display: inline-block;
-		color: #000;
+		color: var(--brand-color, #000);
 		font-family: Greed, Arial, sans-serif;
 		font-size: 12px;
 		font-style: normal;

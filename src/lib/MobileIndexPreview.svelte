@@ -20,8 +20,8 @@
 	<a class="preview-photo" href={`/projet/${project.slug}`} aria-label={`Ouvrir le projet ${project.title}`} onkeydown={key}>
 		<img src={images[imageIndex]} alt={`${project.title} — aperçu ${imageIndex + 1} sur ${images.length}`} />
 	</a>
-	<button class="preview-previous" onclick={() => advance(-1)} onkeydown={key} aria-label={`Image précédente de ${project.title}`}><img src="/assets/mobile-preview-previous.svg" alt="" /></button>
-	<button class="preview-next" onclick={() => advance(1)} onkeydown={key} aria-label={`Image suivante de ${project.title}`}><img src="/assets/mobile-preview-next.svg" alt="" /></button>
+	<button class="preview-previous" onclick={() => advance(-1)} onkeydown={key} aria-label={`Image précédente de ${project.title}`}><picture><source media="(min-width: 600px) and (max-width: 1199px) and (min-height: 600px), (min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse)" srcset="/assets/tablet-preview-previous.svg" /><img src="/assets/mobile-preview-previous.svg" alt="" /></picture></button>
+	<button class="preview-next" onclick={() => advance(1)} onkeydown={key} aria-label={`Image suivante de ${project.title}`}><picture><source media="(min-width: 600px) and (max-width: 1199px) and (min-height: 600px), (min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse)" srcset="/assets/tablet-preview-next.svg" /><img src="/assets/mobile-preview-next.svg" alt="" /></picture></button>
 </div>
 
 <style>
@@ -51,5 +51,11 @@
 		.preview-photo { inset: 0; transform: none; width: 100%; height: 100%; }
 		.preview-previous { left: -103px; top: calc(50% - 12.8px); }
 		.preview-next { display: none; }
+	}
+	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px),
+		(min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse) {
+		.mobile-preview { height: 496.38px; }
+		.preview-photo { left: 50%; top: calc(50% - 3.25px); width: min(304px, calc(100% - 80px)); aspect-ratio: 304 / 406; }
+		button { top: calc(50% - 44.84px); }
 	}
 </style>

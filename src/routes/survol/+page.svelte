@@ -101,4 +101,8 @@
 	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
 		.survol-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	}
+	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px),
+		(min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse) {
+		.survol-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-right: 1px; }
+	}
 </style>

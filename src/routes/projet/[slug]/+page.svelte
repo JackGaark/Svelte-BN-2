@@ -82,6 +82,7 @@
 			<p class="reader-description landscape-description" data-node-id="3797:4443">{landscapeProjectDescription}</p>
 		{:else}
 			<picture>
+				{#if current.tablet}<source media="(min-width: 600px) and (max-width: 1199px) and (min-height: 600px), (min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse)" srcset={current.tablet.src} />{/if}
 				{#if current.mobile?.landscapeSrc}<source media="(max-width: 1023px) and (max-height: 599px) and (orientation: landscape)" srcset={current.mobile.landscapeSrc} />{/if}
 				{#if current.mobile}<source media="(max-width: 599px)" srcset={current.mobile.src} />{/if}
 			<img
@@ -89,7 +90,13 @@
 				class:is-portrait={current.format === 'portrait'}
 				class:drawing={current.format === 'drawing'}
 				class:flipped={current.flip}
+				class:has-tablet-image={!!current.tablet}
 				src={current.src}
+				style:--tablet-image-width={`${current.tablet?.width ?? 542}px`}
+				style:--tablet-image-ratio={`${current.tablet?.width ?? 542} / ${current.tablet?.height ?? 723}`}
+				style:--tablet-image-factor={(current.tablet?.width ?? 542) / (current.tablet?.height ?? 723)}
+				style:--tablet-offset-x={`${current.tablet?.offsetX ?? 0}px`}
+				style:--tablet-offset-y={`${current.tablet?.offsetY ?? 0}px`}
 				style:--mobile-image-ratio={current.mobile ? `${current.mobile.width} / ${current.mobile.height}` : current.format === 'drawing' ? '583 / 606' : current.format === 'portrait' ? '715 / 952' : '4 / 3'}
 				style:--mobile-image-factor={current.mobile ? current.mobile.width / current.mobile.height : current.format === 'drawing' ? 583 / 606 : current.format === 'portrait' ? 715 / 952 : 4 / 3}
 				style:--mobile-image-trim={`${current.mobile ? 362 - current.mobile.width : 0}px`}
@@ -123,14 +130,14 @@
 	<footer class="reader-footer">
 		<button class="details-toggle" aria-expanded={detailsOpen} aria-controls="project-details" aria-label={`${detailsOpen ? 'Masquer' : 'Afficher'} les détails du projet ${data.project.title}`} onclick={toggleDetails}>
 			<span class="project-label">{data.project.title}</span>
-			<span class="details-symbol" aria-hidden="true"><span class="desktop-details-symbol">{detailsOpen ? '×' : '+'}</span><img class="mobile-details-symbol" src={detailsOpen ? '/assets/mobile-project-close.svg' : '/assets/mobile-project-plus.svg'} alt="" /></span>
+			<span class="details-symbol" aria-hidden="true"><span class="desktop-details-symbol">{detailsOpen ? '×' : '+'}</span><img class="mobile-details-symbol" src={detailsOpen ? '/assets/mobile-project-close.svg' : '/assets/mobile-project-plus.svg'} alt="" /><img class="tablet-details-symbol" src={detailsOpen ? '/assets/mobile-project-close.svg' : '/assets/tablet-project-plus.svg'} alt="" /></span>
 		</button>
 		<span class="reader-counter" aria-live="polite" aria-atomic="true" aria-label={`Diapositive ${slide + 1} sur ${data.slides.length}`}>{counter}</span>
 	</footer>
 </div>
 
 <style>
-	.mobile-description, .landscape-description, .mobile-details-symbol { display: none; }
+	.mobile-description, .landscape-description, .mobile-details-symbol, .tablet-details-symbol { display: none; }
 	.project-reader {
 		--reader-margin: 20px;
 		position: relative;
@@ -276,5 +283,21 @@
 		.mobile-description { display: none; }
 		.landscape-description { display: block; }
 		.show-details:has(.reader-description) .reader-description { padding-bottom: 70px; }
+	}
+	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px),
+		(min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse) {
+		.reader-image.has-tablet-image {
+			left: calc(50% + var(--tablet-offset-x));
+			top: calc(50% + var(--tablet-offset-y));
+			width: min(var(--tablet-image-width), calc(100% - 40px), calc((100svh - 180px) * var(--tablet-image-factor)));
+			aspect-ratio: var(--tablet-image-ratio);
+		}
+		.show-details .reader-image.has-tablet-image { top: calc(50% - 64px); width: min(var(--tablet-image-width), calc(100% - 40px), calc((100svh - 280px) * var(--tablet-image-factor))); }
+		.reader-footer { bottom: 17.5px; }
+		.project-label { min-width: 0; text-underline-offset: .28em; text-decoration-thickness: .72px; }
+		.details-toggle { gap: 9px; align-items: center; }
+		.details-symbol { top: 0; display: grid; place-items: center; width: 8px; height: 12px; }
+		.desktop-details-symbol { display: none; }
+		.tablet-details-symbol { display: block; }
 	}
 </style>

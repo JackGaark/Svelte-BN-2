@@ -6,7 +6,7 @@
 </script>
 
 {#if minimal}
-	<header class="minimal-header" class:column-aligned={alignIndexColumns}>
+	<header class="minimal-header" class:light class:column-aligned={alignIndexColumns}>
 		<a class="minimal-brand" href="/" aria-label="Bureau Normal — Accueil"><BrandWordmark /></a>
 		<nav aria-label="Navigation principale">
 			{#each [{ href: '/index', label: 'Index' }, { href: '/survol', label: 'Survol' }, { href: '/bureau', label: 'Info' }] as link}
@@ -188,4 +188,27 @@
 	}
 	.column-aligned nav a:nth-child(2) { justify-self: center; }
 	.column-aligned nav a:last-child { justify-self: end; }
+	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px),
+		(min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse) {
+		.minimal-header {
+			height: 54px;
+			color: #000;
+			text-transform: uppercase;
+			line-height: 12px;
+			font-size: 12px;
+			font-stretch: 100%;
+			font-variation-settings: 'ital' 0, 'wdth' 100;
+		}
+		.minimal-header.light { --brand-color: #fdfeff; color: #fdfeff; }
+		.minimal-header nav {
+			display: grid;
+			grid-template-columns: 32px minmax(0, 1fr) 25px;
+			width: calc(25vw - 12px);
+			padding-top: 0;
+		}
+		.minimal-header nav a:nth-child(2) { justify-self: center; }
+		.minimal-header nav a:last-child { justify-self: end; }
+		.minimal-header a { text-underline-offset: .28em; text-decoration-thickness: .72px; }
+		.minimal-header.column-aligned nav { width: auto; }
+	}
 </style>

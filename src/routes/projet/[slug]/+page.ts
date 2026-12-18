@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { projects } from '$lib/data';
 import { indexProjects } from '$lib/indexProjects';
 import { projectSlides } from '$lib/projectGallery';
-import { mdvProject, mdvSlides } from '$lib/mdvProject';
+import { mdvProject, mdvSlides, tabletProjectCover } from '$lib/mdvProject';
 import type { PageLoad } from './$types';
 
 type Slides = ReturnType<typeof projectSlides>;
@@ -30,6 +30,12 @@ export const load: PageLoad = ({ params, url }) => {
 	const gallerySlug = 'gallerySlug' in project && typeof project.gallerySlug === 'string'
 		? project.gallerySlug : project.slug;
 	const slides = project.slug === mdvProject.slug ? mdvSlides : projectSlides(gallerySlug);
+	// Keep the tablet preview and its opened photograph consistent.
+	if (['KURAMA', 'LABOUBOU'].includes(project.title)) {
+		const firstPhoto = slides.findIndex((slide) => slide.kind === 'image');
+		const cover = slides[firstPhoto];
+		if (cover?.kind === 'image') slides[firstPhoto] = { ...cover, tablet: tabletProjectCover };
+	}
 	const count = collection.length;
 
 	return {

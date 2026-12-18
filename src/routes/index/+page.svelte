@@ -82,7 +82,7 @@
 					{#if expandedSlug === project.slug}
 						<tr class="mobile-expansion" id={`mobile-preview-${project.slug}`}>
 							<td colspan="4">
-								<picture class="mobile-selection-rule" aria-hidden="true"><source media="(max-width: 1023px) and (max-height: 599px) and (orientation: landscape)" srcset="/assets/landscape-index-selection-rule.svg" /><img src="/assets/mobile-index-selection-rule.svg" alt="" /></picture>
+								<picture class="mobile-selection-rule" aria-hidden="true"><source media="(min-width: 600px) and (max-width: 1199px) and (min-height: 600px), (min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse)" srcset="/assets/tablet-index-selection-rule.svg" /><source media="(max-width: 1023px) and (max-height: 599px) and (orientation: landscape)" srcset="/assets/landscape-index-selection-rule.svg" /><img src="/assets/mobile-index-selection-rule.svg" alt="" /></picture>
 								<MobileIndexPreview {project} />
 							</td>
 						</tr>
@@ -196,5 +196,23 @@
 		.mobile-expansion, .mobile-expansion td { height: 0; min-height: 0; }
 		.mobile-selection-rule img { transform: scaleX(calc((100vw - 40px) / 830px)); }
 		.mobile-selection-rule { top: -17px; }
+	}
+	@media (min-width: 600px) and (max-width: 1199px) and (min-height: 600px),
+		(min-width: 1200px) and (max-width: 1366px) and (min-height: 600px) and (pointer: coarse) {
+		.index-shell {
+			--index-columns: calc(50vw - 19px) calc(25vw - 9px) minmax(0, 1fr) 41px;
+			--index-nav-start: 3;
+		}
+		tbody tr, tbody tr:first-child { min-height: 17.52px; line-height: 17.52px; }
+		td { white-space: nowrap; }
+		.desktop-project-link, .project-preview { display: none; }
+		.mobile-project-toggle { display: block; text-align: left; }
+		.mobile-project-toggle::after { content: ''; position: absolute; inset: 0; }
+		tbody tr.selected::after { display: none; }
+		.mobile-expansion { display: block; position: relative; min-height: 0; line-height: normal; }
+		.mobile-expansion td { display: block; width: 100%; }
+		.mobile-selection-rule { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 2; }
+		.mobile-selection-rule img { transform: scaleX(calc((100vw - 40px) / 728px)); transform-origin: left; }
+		button.sorted { text-underline-offset: .28em; text-decoration-thickness: .72px; }
 	}
 </style>

@@ -8,6 +8,7 @@ const galleries = projects.map((project, projectIndex) =>
 );
 export type ProjectSlide =
 	| { kind: 'image'; src: string; flip: boolean; format: 'inset' | 'portrait' | 'full' | 'drawing'; imageNumber: number; imageTotal: number;
+		tablet?: { src: string; width: number; height: number; offsetX?: number; offsetY?: number };
 		mobile?: { src: string; width: number; height: number; offsetX?: number; offsetY?: number; position?: string; landscapeSrc?: string; landscapeWidth?: number; landscapeHeight?: number; landscapePosition?: string } }
 	| { kind: 'text' };
 
