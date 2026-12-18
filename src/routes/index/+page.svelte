@@ -49,7 +49,7 @@
 }} />
 
 <div class="index-shell" data-node-id="3725:2268">
-	<Header minimal />
+	<Header minimal alignIndexColumns />
 	<main id="main">
 		<table aria-label="Index des projets">
 			<thead>
@@ -107,6 +107,8 @@
 <style>
 	.mobile-project-toggle, .mobile-expansion, .short-type { display: none; }
 	.index-shell {
+		--index-columns: minmax(0, 1fr) calc(12.5vw - 4px) calc(12.5vw - 53.2px) 41px;
+		--index-nav-start: 3;
 		min-height: 100svh;
 		padding-inline: 20px;
 		background: #fff;
@@ -124,7 +126,7 @@
 	table { border-collapse: collapse; width: 100%; }
 	tr {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) calc(12.5vw - 4px) calc(12.5vw - 53.2px) 41px;
+		grid-template-columns: var(--index-columns);
 	}
 	th, td { padding: 0; font-weight: 400; text-align: left; }
 	thead tr { height: 40px; line-height: 12px; }
@@ -157,12 +159,16 @@
 	button.sorted { text-decoration: underline; text-underline-offset: .4em; text-decoration-thickness: 1px; }
 	a { text-underline-offset: .4em; }
 	@media (max-width: 1100px) {
-		tr { grid-template-columns: minmax(0, 1fr) 150px 85px 41px; }
+		.index-shell { --index-columns: minmax(0, 1fr) 150px 85px 41px; }
 	}
 	@media (max-width: 599px), (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
 		.project-preview { display: none; }
-		.index-shell { padding-inline: 20px; }
-		tr { grid-template-columns: calc(62.5vw - 23.25px) minmax(0, 1fr) 28px; column-gap: 0; }
+		.index-shell {
+			--index-columns: calc(62.5vw - 23.25px) minmax(0, 1fr) 28px;
+			--index-nav-start: 2;
+			padding-inline: 20px;
+		}
+		tr { column-gap: 0; }
 		thead tr { height: 40px; }
 		tbody tr, tbody tr:first-child { min-height: 17.52px; line-height: 17.52px; }
 		th:nth-child(3), td:nth-child(3), .desktop-project-link, .full-type { display: none; }
@@ -180,7 +186,10 @@
 		button.sorted { text-underline-offset: .28em; text-decoration-thickness: .72px; }
 	}
 	@media (max-width: 1023px) and (max-height: 599px) and (orientation: landscape) {
-		tr { grid-template-columns: calc(66.666667vw - 25px) calc(16.666667vw - 7px) minmax(0, 1fr) 41px; }
+		.index-shell {
+			--index-columns: minmax(0, 1fr) calc(16.666667vw - 7px) max(79px, calc(16.666667vw - 49px)) 41px;
+			--index-nav-start: 3;
+		}
 		th:nth-child(3), td:nth-child(3) { display: block; }
 		.full-type { display: inline; }
 		.short-type { display: none; }

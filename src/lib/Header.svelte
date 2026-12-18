@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import BrandWordmark from './BrandWordmark.svelte';
-	let { light = false, minimal = false }: { light?: boolean; minimal?: boolean } =
+	let { light = false, minimal = false, alignIndexColumns = false }: { light?: boolean; minimal?: boolean; alignIndexColumns?: boolean } =
 		$props();
 </script>
 
 {#if minimal}
-	<header class="minimal-header">
+	<header class="minimal-header" class:column-aligned={alignIndexColumns}>
 		<a class="minimal-brand" href="/" aria-label="Bureau Normal — Accueil"><BrandWordmark /></a>
 		<nav aria-label="Navigation principale">
 			{#each [{ href: '/index', label: 'Index' }, { href: '/survol', label: 'Survol' }, { href: '/bureau', label: 'Info' }] as link}
@@ -174,4 +174,18 @@
 		.minimal-header nav { width: max(120px, calc(16.666667vw - 8px)); }
 		.site-header.design-grid, .site-header.design-grid.page-navigation { --mobile-nav-width: max(120px, calc(16.666667vw - 8px)); }
 	}
+	/* The index table owns these tracks, so its navigation follows every breakpoint. */
+	.minimal-header.column-aligned {
+		display: grid;
+		grid-template-columns: var(--index-columns);
+	}
+	.column-aligned .minimal-brand { grid-column: 1; }
+	.minimal-header.column-aligned nav {
+		grid-column: var(--index-nav-start, 3) / -1;
+		display: grid;
+		grid-template-columns: 32px minmax(0, 1fr) 25px;
+		width: auto;
+	}
+	.column-aligned nav a:nth-child(2) { justify-self: center; }
+	.column-aligned nav a:last-child { justify-self: end; }
 </style>
